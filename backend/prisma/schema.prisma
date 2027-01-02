@@ -13,6 +13,20 @@ enum WorkspaceRole {
   MEMBER
 }
 
+enum DocumentType {
+  PDF
+  DOCX
+  TXT
+  IMAGE
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
 model User {
   id           String  @id @default(uuid())
   name         String
@@ -23,8 +37,9 @@ model User {
   memberships       WorkspaceMember[]
   createdWorkspaces Workspace[]       @relation("WorkspaceCreator")
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  uploadedDocuments Document[]
 }
 
 model Workspace {
@@ -37,8 +52,9 @@ model Workspace {
 
   members WorkspaceMember[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  documents Document[]
 
   @@index([createdById])
 }
@@ -57,4 +73,34 @@ model WorkspaceMember {
 
   @@unique([userId, workspaceId])
   @@index([workspaceId, role])
+}
+
+model Document {
+  id            String       @id @default(uuid())
+  name          String
+  originalName  String
+  mimeType      String
+  fileType      DocumentType
+  sizeBytes     BigInt
+  storageBucket String
+  storageKey    String       @unique
+
+  status          DocumentStatus @default(UPLOADED)
+  pageCount       Int?
+  processingError String?
+  processedAt     DateTime?
+  archivedAt      DateTime?
+
+  workspaceId  String
+  uploadedById String?
+
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  uploadedBy User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, createdAt])
+  @@index([uploadedById])
 }

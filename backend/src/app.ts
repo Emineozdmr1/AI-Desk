@@ -13,6 +13,7 @@ import {
 } from "./middleware/error.middleware.js";
 
 import { prisma } from "./config/database.js";
+import { documentRoutes } from "./modules/documents/document.routes.js";
 
 const app = express();
 
@@ -62,6 +63,7 @@ app.get("/api/health/ready", async (_req, res) => {
 
 
 app.use("/api/auth", authRoutes);
+app.use("/api/workspaces", documentRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
